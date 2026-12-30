@@ -14,6 +14,16 @@ export function Logo() {
   );
 }
 
+/** Açık/koyu tema düğmesi. Seçim bu tarayıcıda hatırlanır. */
+function TemaDugmesi() {
+  const [acik, setAcik] = useState(() => { try { return localStorage.getItem("tema") === "acik"; } catch { return false; } });
+  useEffect(() => {
+    document.documentElement.dataset.tema = acik ? "acik" : "koyu";
+    try { localStorage.setItem("tema", acik ? "acik" : "koyu"); } catch { /* tarayıcı izin vermiyorsa yalnızca bu sayfada geçerli */ }
+  }, [acik]);
+  return <button className="sade" onClick={() => setAcik(!acik)}>{acik ? "Koyu tema" : "Açık tema"}</button>;
+}
+
 export function Uygulama() {
   const [kisi, setKisi] = useState<Kisi | null>();
   const [sekme, setSekme] = useState<(typeof SEKMELER)[number]>("Olaylar");
@@ -30,6 +40,7 @@ export function Uygulama() {
           {SEKMELER.map(s => <button key={s} aria-current={s === sekme ? "page" : undefined} onClick={() => setSekme(s)}>{s}</button>)}
         </nav>
         <span className="kim">{kisi.firma} · {kisi.ad}</span>
+        <TemaDugmesi />
         <button className="sade" onClick={() => gonder("/cikis").finally(() => setKisi(null))}>Çıkış</button>
       </header>
       <main>
