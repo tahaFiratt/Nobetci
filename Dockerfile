@@ -12,7 +12,7 @@ WORKDIR /uygulama
 COPY arka-uc/pom.xml ./
 COPY arka-uc/src ./src
 COPY --from=pano /pano/dist ./src/main/resources/static
-RUN mvn -B -q -DskipTests package
+RUN mvn -B -q -Dmaven.test.skip=true package
 
 # 3) Yalnızca çalışması için gerekenler kalır
 FROM eclipse-temurin:17-jre

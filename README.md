@@ -16,6 +16,11 @@ BİL 4009 dönem projesi · Muhammet Taha Fırat, Ümit Gümüş
 
 Kapatmak için **durdur.bat**. İlk kurulumdan sonra pano internetsiz de açılır; Telegram ve dil modeli internet ister.
 
+## Testler
+
+`testler.bat` dosyasına çift tıklayın. Docker içinde hem modelin hem kabul kriterlerinin testlerini çalıştırır.
+Kriterler ve hangi testin hangisini denediği: [SPEC.md](SPEC.md). Ajanın kuralları: [CLAUDE.md](CLAUDE.md).
+
 ## Telegram'ı bağlama
 
 1. Telegram'da **@BotFather** hesabını açın, `/newbot` yazın, bota bir ad ve sonu `bot` ile biten bir kullanıcı adı verin.

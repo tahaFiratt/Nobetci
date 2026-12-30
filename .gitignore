@@ -4,3 +4,4 @@ target/
 veri/
 __pycache__/
 .env
+.pytest_cache/
