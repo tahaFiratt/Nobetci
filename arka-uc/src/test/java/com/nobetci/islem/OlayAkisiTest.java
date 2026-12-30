@@ -30,6 +30,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 @ExtendWith(KkRapor.class)
 class OlayAkisiTest {
     @Autowired DemoServisi demo;
+    @Autowired OlayServisi servis;
+    @Autowired MudahaleServisi mudahale;
     @Autowired Depolar.Olaylar olaylar;
     @Autowired Depolar.Mudahaleler mudahaleler;
     @Autowired TelegramDinleyici telefon;
@@ -160,5 +162,34 @@ class OlayAkisiTest {
         when(model.puanla(any(), any(), anyDouble(), anyInt(), anyBoolean(), anyInt(), anyBoolean())).thenReturn(null);
         demo.baslat("gece-girisi");
         assertEquals(Onem.KRITIK, olay().onem);
+    }
+
+    /** 20 yanlış denemelik bir uyarı; yalnızca saati değişir. */
+    private void denemeUyarisi(String no, String saat) throws Exception {
+        servis.isle(List.of(json.readTree("""
+                {"id":"%s","timestamp":"2026-12-30T%s:00.000+0300","agent":{"id":"009","name":"Test sunucusu"},
+                 "rule":{"id":"5712","level":10,"description":"Yanlış parola","groups":["authentication_failures"],"firedtimes":20},
+                 "data":{"srcip":"198.51.100.9","dstuser":"ali"}}""".formatted(no, saat))), true);
+    }
+
+    @Test @DisplayName("KK-2 Sınır: 30. dakikadaki uyarı aynı olaya, 31. dakikadaki yeni olaya gider")
+    void birlestirmeSiniri() throws Exception {
+        denemeUyarisi("sinir-1", "02:00");
+        denemeUyarisi("sinir-2", "02:30");
+        assertEquals(2, olay().uyariSayisi);
+        denemeUyarisi("sinir-3", "03:01");
+        assertEquals(2, olaylar.findAll().stream().filter(o -> !o.guncelleme).count());
+    }
+
+    @Test @DisplayName("KK-13 Yanlışlıkla kilitlenen hesap geri açılır; kimin açtığı kaydedilir")
+    void kilidiAc() {
+        demo.baslat("gece-girisi");
+        Olay o = olay();
+        mudahale.hesapKilitle(o, "Murat", "Web panosu");
+        mudahale.geriAl(o, Eylem.HESAP_KILITLE, "Murat", "Web panosu");
+        assertFalse(mudahaleler.existsByEylemAndHedefAndSunucuAndEtkinTrue(Eylem.HESAP_KILITLE, o.kullanici, o.sunucu));
+        Mudahale m = mudahaleler.findAllByOrderByIdDesc().get(0);
+        assertEquals(Eylem.HESAP_AC, m.eylem);
+        assertEquals("Murat", m.kararVeren);
     }
 }

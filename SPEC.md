@@ -16,7 +16,7 @@ Ekip: Muhammet Taha Fırat, Ümit Gümüş
 | No | Bileşen | Kriter |
 |---|---|---|
 | **KK-1** | Anla | **Verilen** bir çalışan mesai içinde, bilinen ağdan ilk denemede giriş yapar; **o zaman** olay açılmaz ve bildirim gitmez. |
-| **KK-2** | Anla | **Verilen** aynı sunucuda 30 dakika içinde, IP'si çelişmeyen 3 uyarı gelir; **o zaman** tek olay oluşur ve telefona tek mesaj gider. |
+| **KK-2** | Anla | **Verilen** aynı sunucuda 30 dakika içinde, IP'si çelişmeyen 3 uyarı gelir; **o zaman** tek olay oluşur ve telefona tek mesaj gider. Süre son uyarıdan sayılır; 30 dakikadan sonra gelen uyarı ayrı olay açar. |
 | **KK-3** | Müdahale et | **Verilen** bir IP'den 100 ya da daha fazla başarısız deneme gelir; **o zaman** IP onay beklemeden 1 saat engellenir. |
 | **KK-4** | Müdahale et | Hesap yalnızca kullanıcı onayıyla kilitlenir; kararı kimin, ne zaman ve hangi yoldan verdiği kaydedilir. |
 | **KK-5** | Müdahale et | **Verilen** olay kapanmıştır; **o zaman** telefondaki eski mesajdan yapılan müdahale reddedilir ve nedeni gösterilir. |
@@ -27,13 +27,14 @@ Ekip: Muhammet Taha Fırat, Ümit Gümüş
 | **KK-10** | Raporla | Haftalık yönetici raporu tek sayfalık PDF olarak indirilir. |
 | **KK-11** | Güvenlik | Giriş yapmayan olayları göremez; genel müdür rolü müdahale edemez. |
 | **KK-12** | Dayanıklılık | Anomali modeli çalışmazsa saldırı yine kurallarla olaya dönüşür. |
+| **KK-13** | Müdahale et | Yanlışlıkla kilitlenen hesap geri açılabilir; kimin, ne zaman açtığı kaydedilir. |
 
 ## İzlenebilirlik: kriter, test, demo
 
 | No | Test | Demoda |
 |---|---|---|
 | KK-1 | `OlayAkisiTest.normalGiris`, `test_model.py::test_kk1_*` | **Evet** |
-| KK-2 | `OlayAkisiTest.tekOlayTekMesaj` | **Evet** |
+| KK-2 | `OlayAkisiTest.tekOlayTekMesaj`, `birlestirmeSiniri` | **Evet** |
 | KK-3 | `OlayAkisiTest.otomatikEngel` | Hikâye içinde görünür |
 | KK-4 | `OlayAkisiTest.telefondanKilitle` | **Evet** |
 | KK-5 | `OlayAkisiTest.kapaliOlay` | Hata yolu |
@@ -44,12 +45,18 @@ Ekip: Muhammet Taha Fırat, Ümit Gümüş
 | KK-10 | `OlayAkisiTest.tekSayfaRapor` | |
 | KK-11 | `YetkiTest` | |
 | KK-12 | `OlayAkisiTest.modelKapali` | |
+| KK-13 | `OlayAkisiTest.kilidiAc` | |
 
 ## Bu sürümde simülasyon olanlar
 
 - Saldırı kayıtları Wazuh biçiminde örnek veridir; hiçbir makineye saldırılmaz.
 - Hesap kilitleme ve (Wazuh bağlı değilken) IP engelleme yalnızca uygulama içinde uygulanır.
 - Wazuh bağlantı kodu yazıldı, taklit bir sunucuyla denendi; gerçek Wazuh ile denenmedi.
+
+## Bilinen sınır
+
+Saldırgan 30 dakikadan uzun aralıklarla denerse her deneme ayrı olay açar. Bu olayları aynı IP üzerinden
+birbirine bağlamak v2'ye bırakıldı (PR #1 incelemesinde Ümit Gümüş belirtti).
 
 ## Bilerek kapsam dışı (v2)
 
