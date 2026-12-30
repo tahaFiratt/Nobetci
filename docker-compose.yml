@@ -1,0 +1,29 @@
+name: nobetci
+services:
+  veritabani:
+    image: postgres:16-alpine
+    environment: { POSTGRES_DB: nobetci, POSTGRES_USER: nobetci, POSTGRES_PASSWORD: nobetci }
+    volumes: [ "veri:/var/lib/postgresql/data" ]
+    healthcheck: { test: [ "CMD-SHELL", "pg_isready -U nobetci" ], interval: 3s, timeout: 3s, retries: 20 }
+    restart: unless-stopped
+
+  anomali:
+    build: ./ml
+    restart: unless-stopped
+
+  nobetci:
+    build: .
+    env_file: .env
+    environment:
+      NOBETCI_ADRES: 0.0.0.0
+      VT_URL: jdbc:postgresql://veritabani:5432/nobetci
+      ML_URL: http://anomali:8000
+    # Yalnızca bu bilgisayardan açılır, ağdaki başkaları erişemez.
+    ports: [ "127.0.0.1:8080:8080" ]
+    depends_on:
+      veritabani: { condition: service_healthy }
+      anomali: { condition: service_started }
+    restart: unless-stopped
+
+volumes:
+  veri:

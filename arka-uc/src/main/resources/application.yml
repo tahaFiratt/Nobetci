@@ -1,0 +1,69 @@
+# Bütün gizli bilgiler ortam değişkenlerinden (.env dosyasından) okunur, koda yazılmaz.
+server:
+  error.include-message: always
+  address: ${NOBETCI_ADRES:127.0.0.1}
+  port: 8080
+  servlet.session:
+    timeout: 8h
+    cookie: { http-only: true, same-site: strict }
+spring:
+  application.name: nobetci
+  datasource:
+    url: ${VT_URL:jdbc:postgresql://localhost:5432/nobetci}
+    username: ${VT_KULLANICI:nobetci}
+    password: ${VT_PAROLA:nobetci}
+  jpa:
+    hibernate.ddl-auto: update
+    open-in-view: false
+  mail:
+    host: ${SMTP_SUNUCU:}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_KULLANICI:}
+    password: ${SMTP_PAROLA:}
+    properties.mail.smtp: { auth: true, starttls.enable: true, connectiontimeout: 8000, timeout: 8000 }
+
+nobetci:
+  firma: Örnek Firma A.Ş.
+  # Olay puanı bu değerin altındaysa gece kimse uyandırılmaz, olay panoda bekler.
+  bildirim-esigi: 60
+  # Tek uyarıda bu kadar başarısız deneme varsa IP onay beklemeden 1 saat engellenir.
+  otomatik-engel-esigi: 100
+  # Aynı sunucudaki uyarılar bu süre içinde gelirse tek olayda birleştirilir.
+  birlestirme-dakika: 30
+  parola:
+    murat: ${MURAT_PAROLA:nobetci123}
+    ayten: ${AYTEN_PAROLA:nobetci123}
+  # Doluysa Murat girişte 6 haneli doğrulama kodu da girer (Google Authenticator vb.).
+  totp-anahtari: ${TOTP_ANAHTARI:}
+  ml-url: ${ML_URL:http://127.0.0.1:8000}
+  llm:
+    # OpenAI uyumlu her servis çalışır (OpenAI, Gemini, yerel Ollama...).
+    url: ${LLM_URL:https://api.openai.com/v1}
+    anahtar: ${LLM_ANAHTAR:}
+    model: ${LLM_MODEL:gpt-4o-mini}
+  telegram:
+    url: ${TELEGRAM_URL:https://api.telegram.org}
+    token: ${TELEGRAM_TOKEN:}
+    sohbet: ${TELEGRAM_SOHBET:}
+  eposta:
+    gonderen: ${SMTP_KULLANICI:nobetci@localhost}
+    murat: ${MURAT_EPOSTA:}
+    ayten: ${AYTEN_EPOSTA:}
+  wazuh:
+    # Boşsa Wazuh bağlantısı kapalıdır; kayıtlar yalnızca demo senaryolarından gelir.
+    indexer-url: ${WAZUH_INDEXER_URL:}
+    indexer-kullanici: ${WAZUH_INDEXER_KULLANICI:admin}
+    indexer-parola: ${WAZUH_INDEXER_PAROLA:}
+    api-url: ${WAZUH_API_URL:}
+    api-kullanici: ${WAZUH_API_KULLANICI:wazuh-wui}
+    api-parola: ${WAZUH_API_PAROLA:}
+    ulke: Turkey
+
+---
+# "yerel" profili: Docker ve PostgreSQL kurmadan denemek için dosyada duran H2 veritabanı.
+spring:
+  config.activate.on-profile: yerel
+  datasource:
+    url: jdbc:h2:file:./veri/nobetci;MODE=PostgreSQL
+    username: sa
+    password: ""
