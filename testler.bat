@@ -2,6 +2,7 @@
 chcp 65001 >nul
 cd /d "%~dp0"
 title Nobetci testleri
+if not exist .env copy .env.example .env >nul
 echo === 1/2 Yapay zeka modeli ===
 docker compose run --rm --no-deps --build -T anomali python -m pytest -q
 if errorlevel 1 goto hata
